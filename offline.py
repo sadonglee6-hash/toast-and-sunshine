@@ -9,17 +9,22 @@ root = Path(__file__).resolve().parent / "dist"
 def data64(data):
     return base64.b64encode(data).decode("ascii")
 
-def build(output):
-    page = (root / "index.html").read_text()
-    scripts = {}
-    for path in sorted((root / "js").glob("*.mjs")):
-        source = re.sub(r"""from\s+(['"])\./([\w-]+)\.mjs\1""", r"from 'toast/\2'", path.read_text())
-        scripts["toast/" + path.stem] = "data:text/javascript;base64," + data64(source.encode())
+def pack_images():
     images = {}
     for path in sorted((root / "assets").rglob("*.webp")):
         if "toast-textures" in path.parts or path.name in {"chocolate-alt.webp","vanilla-cream-alt.webp","honey-alt.webp"}:
             continue
         images[path.relative_to(root).as_posix()] = data64(path.read_bytes())
+    return images
+
+def build(output, images=None):
+    page = (root / "index.html").read_text()
+    scripts = {}
+    for path in sorted((root / "js").glob("*.mjs")):
+        source = re.sub(r"""from\s+(['"])\./([\w-]+)\.mjs\1""", r"from 'toast/\2'", path.read_text())
+        scripts["toast/" + path.stem] = "data:text/javascript;base64," + data64(source.encode())
+    if images is None:
+        images = pack_images()
     page = page.replace('<link rel="stylesheet" href="style.css">', "<style>" + (root / "style.css").read_text() + "</style>")
     inline = '<script>globalThis.TOAST_FILES=' + json.dumps(images,separators=(',',':')) + ';</script>'
     inline += '<script type="importmap">' + json.dumps({"imports": scripts}) + '</script>'

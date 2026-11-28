@@ -44,9 +44,35 @@ self.addEventListener('message', event => {
   ));
 });
 
+// The big pantry is one background transfer. A cold visit can fetch individual
+// ingredients immediately while it downloads. A ready kitchen serves them locally.
+let pantry;
+async function ingredient(request, url) {
+  const cache = await caches.open(cacheName);
+  if (!pantry) {
+    pantry = (async () => {
+      const response = await cache.match(new URL('pantry.json', root).href);
+      return response ? response.json() : null;
+    })();
+  }
+  let items;
+  try { items = await pantry; }
+  catch { pantry = null; }
+  if (!items) pantry = null;
+  const encoded = items?.[url.pathname.slice(root.pathname.length)];
+  if (!encoded) return fetch(request);
+  const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+  return new Response(bytes, { headers: { 'Content-Type': 'image/webp' } });
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.origin === root.origin && url.pathname.startsWith(root.pathname + 'assets/')
+      && url.pathname.endsWith('.webp')) {
+    event.respondWith(ingredient(event.request, url));
+    return;
+  }
   url.search = '';
   const key = url.href === index ? home : url.href;
   if (!resources.has(key)) return;

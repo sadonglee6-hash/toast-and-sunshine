@@ -31,6 +31,35 @@
   const label = document.getElementById('offline-state');
   const retry = document.getElementById('offline-retry');
   tools.hidden = false;
+  const download = tools.querySelector('a[download]');
+  let downloading = false;
+  download.addEventListener('click', async event => {
+    event.preventDefault();
+    if (downloading) return;
+    downloading = true;
+    download.textContent = 'Preparing download…';
+    try {
+      const [page, pantry] = await Promise.all([fetch('./'), fetch('./pantry.json')]);
+      if (!page.ok || !pantry.ok) throw new Error('Download unavailable');
+      const [html, images] = await Promise.all([page.text(), pantry.text()]);
+      const marker = '<script' + '>globalThis.TOAST_FILES=';
+      const start = html.indexOf(marker) + marker.length;
+      const end = html.indexOf(';</scr' + 'ipt>', start);
+      if (start < marker.length || end < start) throw new Error('Invalid game file');
+      const local = document.createElement('a');
+      local.href = URL.createObjectURL(new Blob([html.slice(0, start), images, html.slice(end)], { type: 'text/html;charset=utf-8' }));
+      local.download = download.download;
+      document.body.append(local);
+      local.click();
+      local.remove();
+      setTimeout(() => URL.revokeObjectURL(local.href), 60000);
+    } catch {
+      label.textContent = 'Download failed. Try again.';
+    } finally {
+      download.textContent = 'Download offline game';
+      downloading = false;
+    }
+  });
   if (!('serviceWorker' in navigator) || !window.isSecureContext) {
     label.textContent = 'Save a copy to play offline.';
     return;
@@ -75,26 +104,6 @@
       retry.hidden = false;
     }
   }
-  const download = tools.querySelector('a[download]');
-  download.addEventListener('click', async event => {
-    // Browser download managers can bypass the service worker while offline.
-    if (!navigator.serviceWorker.controller || event.metaKey || event.ctrlKey || event.shiftKey) return;
-    event.preventDefault();
-    try {
-      const response = await fetch(download.href);
-      if (!response.ok) throw new Error('Download unavailable');
-      const local = document.createElement('a');
-      local.href = URL.createObjectURL(await response.blob());
-      local.download = download.download;
-      document.body.append(local);
-      local.click();
-      local.remove();
-      setTimeout(() => URL.revokeObjectURL(local.href), 60000);
-    } catch {
-      label.textContent = 'Could not download the game.';
-      retry.hidden = false;
-    }
-  });
   retry.addEventListener('click', prepare);
   window.addEventListener('online', () => { if (!retry.hidden) prepare(); });
   window.addEventListener('load', prepare, { once: true });

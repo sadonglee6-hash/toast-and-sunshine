@@ -5,7 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
-from offline import build
+from offline import build, pack_images
 
 source = Path(__file__).resolve().parent
 hosting = source / "hosting"
@@ -18,13 +18,24 @@ def digest(path):
 def build_pages():
     public.mkdir(exist_ok=True)
     index = public / "index.html"
-    build(index)
+    images = pack_images()
+    # The first kitchen screen can render before the full offline pantry downloads.
+    starters = {name: data for name, data in images.items()
+                if name.startswith("assets/reference/") or name == "assets/editorial/strawberry.webp"}
+    build(index, starters)
+    for name in images:
+        if name not in starters:
+            dest = public / name
+            dest.parent.mkdir(exist_ok=True, parents=True)
+            shutil.copyfile(source / "dist" / name, dest)
+    pantry = public / "pantry.json"
+    pantry.write_text(json.dumps(images, separators=(",", ":")))
     html = index.read_text()
     loading = '<div class="kitchen-loading" role="status"><strong>Toast &amp; Sunshine</strong><p>Opening your kitchen…</p></div>'
     html = html.replace('<div id="app"></div>', '<div id="app">' + loading + '</div>')
     html = html.replace('<script>globalThis.TOAST_FILES=', (hosting / "offline-ui.html").read_text() + '\n<script>globalThis.TOAST_FILES=')
     index.write_text(html)
-    files = {"./": digest(index)}
+    files = {"./": digest(index), "pantry.json": digest(pantry)}
     for asset in ["manifest.webmanifest", "icons/toast-192.png", "icons/toast-512.png"]:
         target = public / asset
         target.parent.mkdir(exist_ok=True)

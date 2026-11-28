@@ -14,7 +14,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 ## GitHub Pages
 
-Run `python3 pages.py` after editing the game and commit the generated `docs/` folder. GitHub Pages serves `main` → `/docs`. The build uses the Python standard library. The published HTML includes the food art, styles, scripts and synthesized audio. The service worker saves that file, the manifest and both app icons, verifies the release checksums, and replaces the previous offline copy after the new one is complete.
+Run `python3 pages.py` after editing the game and commit the generated `docs/` folder. GitHub Pages serves `main` → `/docs`. The build uses the Python standard library. The small first page includes the game code and featured breakfast. The remaining art loads on demand while the full pantry downloads in the background. The service worker verifies release checksums and caches the page, pantry, manifest and icons before marking the kitchen ready. The download button combines the page and pantry into a self-contained HTML file.
 
 To test the hosted version locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and visit http://localhost:8000/.
 
