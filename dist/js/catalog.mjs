@@ -160,5 +160,5 @@ export const stages = [
   ],
   ['Sprinkle', 'A little sprinkle.', 'Sweep to sprinkle, or choose a drizzle and tap the toast.'],
   ['Table', 'Set the table.', 'Choose tableware and drag your breakfast into place.'],
-  ['Enjoy', 'Bon appétit, Sadong!', 'A little happiness, made by you.'],
+  ['Enjoy', 'Bon appétit!', 'A little happiness, made by you.'],
 ];

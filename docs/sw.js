@@ -1,6 +1,6 @@
 // The build inserts a content hash and integrity digests for this release.
 const files = {
-  "./": "sha256-IhEQVnVG1UnEf8ynKkDSkUbr9aq0glK53ACfXHQPLJo=",
+  "./": "sha256-023UmoLuZc8P4905aCqknUiZ8I9ynLxCFKLtkdhdqLk=",
   "pantry.json": "sha256-cbymwHCigH92lud9UHl+xoTNwY2Sk+vV6yeuWhkyQF0=",
   "manifest.webmanifest": "sha256-b7IRr1e7mHxubPb18Dd+XegI0e6VmTnvXJkzT4ZEE5M=",
   "icons/toast-192.png": "sha256-TO1nhIWH+0J85+NYDK1dvTml4HRDbEkaoNKmOqNHMZY=",
@@ -8,7 +8,7 @@ const files = {
 };
 const root = new URL(self.registration.scope);
 const prefix = 'toast-and-sunshine:' + root.pathname + ':';
-const cacheName = prefix + '0d4b4a5c9081fa652d';
+const cacheName = prefix + 'a6d39b92ac494dba7e';
 const home = root.href;
 const index = new URL('index.html', root).href;
 const resources = new Set(Object.keys(files).map(path => new URL(path, root).href));
