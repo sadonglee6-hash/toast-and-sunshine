@@ -75,6 +75,26 @@
       retry.hidden = false;
     }
   }
+  const download = tools.querySelector('a[download]');
+  download.addEventListener('click', async event => {
+    // Browser download managers can bypass the service worker while offline.
+    if (!navigator.serviceWorker.controller || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    try {
+      const response = await fetch(download.href);
+      if (!response.ok) throw new Error('Download unavailable');
+      const local = document.createElement('a');
+      local.href = URL.createObjectURL(await response.blob());
+      local.download = download.download;
+      document.body.append(local);
+      local.click();
+      local.remove();
+      setTimeout(() => URL.revokeObjectURL(local.href), 60000);
+    } catch {
+      label.textContent = 'Could not download the game.';
+      retry.hidden = false;
+    }
+  });
   retry.addEventListener('click', prepare);
   window.addEventListener('online', () => { if (!retry.hidden) prepare(); });
   window.addEventListener('load', prepare, { once: true });
