@@ -1,0 +1,82 @@
+<style>
+  .kitchen-loading { margin: 26vh auto; text-align: center; color: var(--caramel); }
+  .kitchen-loading strong { display: block; font: 400 clamp(28px, 5vw, 52px)/1.3 var(--serif); }
+  .kitchen-loading p { font: 14px var(--sans); }
+  #offline-tools { display: none; }
+  body:has(main.home) #offline-tools:not([hidden]) {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center;
+    gap: 6px 16px; padding: 0 16px 20px; text-align: center;
+    color: var(--muted); font: 12px/1.6 var(--sans);
+  }
+  #offline-tools a, #offline-tools button {
+    background: none; border: 0; padding: 0; color: var(--caramel);
+    font: inherit; text-decoration: underline; text-underline-offset: 3px;
+  }
+</style>
+<div id="offline-tools" hidden>
+  <span id="offline-state" role="status"></span>
+  <button id="offline-retry" type="button" hidden>Retry offline save</button>
+  <a href="./index.html" download="Toast &amp; Sunshine.html">Download offline game</a>
+</div>
+<script>
+(() => {
+  if (!/^https?:$/.test(location.protocol)) return;
+  for (const [rel, href] of [['manifest', './manifest.webmanifest'], ['apple-touch-icon', './icons/toast-192.png']]) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = href;
+    document.head.append(link);
+  }
+  const tools = document.getElementById('offline-tools');
+  const label = document.getElementById('offline-state');
+  const retry = document.getElementById('offline-retry');
+  tools.hidden = false;
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) {
+    label.textContent = 'Save a copy to play offline.';
+    return;
+  }
+  function waitForInstall(worker) {
+    return new Promise((resolve, reject) => {
+      function check() {
+        if (!['activated', 'redundant'].includes(worker.state)) return;
+        worker.removeEventListener('statechange', check);
+        if (worker.state === 'activated') resolve(worker);
+        else reject(new Error('Install did not finish'));
+      }
+      worker.addEventListener('statechange', check);
+      check();
+    });
+  }
+  async function prepare() {
+    retry.hidden = true;
+    label.textContent = 'Saving for offline play…';
+    try {
+      const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+      const worker = registration.active || registration.installing || registration.waiting;
+      if (!worker) throw new Error('Worker unavailable');
+      const active = await waitForInstall(worker);
+      await new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timeout = setTimeout(() => {
+          channel.port1.close();
+          reject(new Error('Offline storage unavailable'));
+        }, 60000);
+        channel.port1.onmessage = ({ data }) => {
+          clearTimeout(timeout);
+          channel.port1.close();
+          if (data?.ready) resolve();
+          else reject(new Error('Offline copy incomplete'));
+        };
+        active.postMessage('check-offline', [channel.port2]);
+      });
+      label.textContent = 'Offline ready';
+    } catch {
+      label.textContent = 'Offline copy unavailable.';
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', prepare);
+  window.addEventListener('online', () => { if (!retry.hidden) prepare(); });
+  window.addEventListener('load', prepare, { once: true });
+})();
+</script>

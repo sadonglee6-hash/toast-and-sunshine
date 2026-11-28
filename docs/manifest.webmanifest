@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Toast & Sunshine",
+  "short_name": "Toast",
+  "description": "Make a slice of toast and keep a breakfast diary, online or offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6ed",
+  "theme_color": "#faf5ec",
+  "icons": [
+    {"src": "./icons/toast-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./icons/toast-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
