@@ -245,7 +245,7 @@ function homeHTML() {
     )
     .join('');
   return `<section class="morning-desk">
-    <div class="desk-heading"><h1>Good morning, <i>Sadong.</i></h1><p>What shall we make today?</p></div>
+    <div class="desk-heading"><h1>Good morning.</h1><p>What shall we make today?</p></div>
     <div class="breakfast-bench">
       <aside class="morning-ingredients"><h2 class="rail-heading">On this slice</h2><ul class="ingredient-list">${foods}</ul></aside>
       <figure class="featured-breakfast">${photo('assets/editorial/' + s.id + '.webp', s.name + ' on a ceramic plate', 'featured-photo')}

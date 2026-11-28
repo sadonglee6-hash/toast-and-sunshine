@@ -1040,6 +1040,9 @@ footer em {
   font-size: 14px;
   line-height: 1.5;
 }
+.morning-desk .desk-heading p {
+  font-size: clamp(16px, 1.35vw, 18px);
+}
 .breakfast-bench,
 .making-desk {
   display: grid;
